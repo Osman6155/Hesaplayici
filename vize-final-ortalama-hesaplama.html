@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vize Final Ortalama Hesaplama (Başarı Notu Hesaplama)</title>
+<meta name="description" content="Vize ve final notunu, ağırlıklarını gir; ders ortalamanı (başarı notunu) anında hesapla. Geçme notuna göre geçtin mi kaldın mı gösterir. Ücretsiz vize final ortalama hesaplama aracı.">
+<meta name="robots" content="index, follow">
+<style>
+:root { --bg:#f2f5f7; --surface:#fff; --fg:#14232b; --muted:#566871; --line:#d5dde2; --accent:#0b5c6b; --good:#1a7f4b; --bad:#b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0e171c; --surface:#15232a; --fg:#e6eef2; --muted:#93a5af; --line:#27373f; --accent:#5cc3d4; --good:#52c88a; --bad:#ff7a70; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,"Segoe UI",sans-serif; padding:28px 16px 48px; }
+.wrap { max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:20px; }
+h1 { font-size:clamp(1.5rem,5vw,2rem); margin:0 0 6px; letter-spacing:-0.02em; }
+p { margin:0; color:var(--muted); }
+.panel { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:20px; }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+label { display:block; font-weight:600; margin-bottom:4px; }
+input { width:100%; font:500 1.1rem ui-monospace,Menlo,monospace; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.big { font:600 clamp(2.6rem,9vw,3.6rem)/1 ui-monospace,Menlo,monospace; letter-spacing:-0.03em; }
+.pill { display:inline-block; margin-top:10px; font-weight:600; font-size:0.85rem; padding:4px 10px; border-radius:999px; border:1px solid currentColor; }
+.good { color:var(--good); } .bad { color:var(--bad); }
+.err { color:var(--bad); }
+.nav a { color:var(--accent); font-size:0.9rem; }
+.faq h2 { font-size:1.1rem; margin:0 0 10px; }
+.faq h3 { font-size:0.98rem; margin:16px 0 4px; }
+footer { color:var(--muted); font-size:0.8rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Vize Final Ortalama Hesaplama</h1>
+    <p>Vize ve final notunu gir, ders ortalamanı (başarı notunu) hesapla.</p>
+    <nav class="nav"><a href="index.html">Finalden kaç almalıyım?</a></nav>
+  </header>
+
+  <section class="panel" aria-live="polite">
+    <div class="row">
+      <div><label for="v">Vize notu</label><input id="v" type="text" inputmode="decimal" placeholder="0–100" autocomplete="off"></div>
+      <div><label for="vw">Vize ağırlığı (%)</label><input id="vw" type="text" inputmode="decimal" value="40" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div><label for="f">Final notu</label><input id="f" type="text" inputmode="decimal" placeholder="0–100" autocomplete="off"></div>
+      <div><label for="fw">Final ağırlığı (%)</label><input id="fw" type="text" inputmode="decimal" value="60" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div><label for="g">Geçme notu</label><input id="g" type="text" inputmode="decimal" value="50" autocomplete="off"></div>
+      <div><label for="fm">Finalden en az</label><input id="fm" type="text" inputmode="decimal" placeholder="Yoksa boş bırak" autocomplete="off"></div>
+    </div>
+    <div class="big" id="out">—</div>
+    <div id="msg" style="margin-top:6px;color:var(--muted)">Notlarını girince ortalaman burada görünür.</div>
+    <span class="pill" id="pill" hidden></span>
+  </section>
+
+  <section class="panel faq">
+    <h2>Sık sorulan sorular</h2>
+    <h3>Vize final ortalaması nasıl hesaplanır?</h3>
+    <p>Her notu ağırlığıyla çarpıp toplarsın. Örneğin vize 60 (%40) ve final 70 (%60) ise: 60 × 0,40 + 70 × 0,60 = 24 + 42 = 66.</p>
+    <h3>Başarı notu nedir?</h3>
+    <p>Vize, final ve diğer değerlendirmelerin ağırlıklı ortalamasıdır. Harf notu çoğu zaman bu puana göre belirlenir.</p>
+    <h3>Ağırlıklar farklıysa ne yapmalıyım?</h3>
+    <p>Vize ve final ağırlığı dersine göre değişir (ör. %30-%70 ya da %50-%50). Ders bilgi paketinde yazan değerleri gir. Toplam %100 olmalıdır.</p>
+    <h3>Finalden en az alma şartı ne demek?</h3>
+    <p>Bazı üniversiteler ortalama yeterli olsa bile finalden belirli bir alt sınırı ister (ör. 50). Bu değeri girersen ortalama geçse bile bu şartı sağlamıyorsan "kaldın" görünür.</p>
+  </section>
+  <footer>Bu araç yalnızca bilgilendirme amaçlıdır. Resmi sonuç için üniversitenin yönetmeliği geçerlidir.</footer>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var nf = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  function num(id) { var s = $(id).value.trim().replace(",", "."); if (s === "") return NaN; var n = Number(s); return isFinite(n) ? n : NaN; }
+  function ok(x) { return !isNaN(x) && x >= 0 && x <= 100; }
+  function render() {
+    var v = num("v"), vw = num("vw"), f = num("f"), fw = num("fw"), g = num("g"), fm = num("fm");
+    var out = $("out"), msg = $("msg"), pill = $("pill");
+    pill.hidden = true;
+    if ($("v").value.trim() === "" || $("f").value.trim() === "") { out.textContent = "—"; msg.className = ""; msg.textContent = "Notlarını girince ortalaman burada görünür."; return; }
+    if (!ok(v) || !ok(f) || !ok(vw) || !ok(fw) || !ok(g) || (!isNaN(fm) && !ok(fm))) { out.textContent = "—"; msg.className = "err"; msg.textContent = "Tüm değerler 0 ile 100 arasında olmalı."; return; }
+    if (Math.abs(vw + fw - 100) > 1e-9) { out.textContent = "—"; msg.className = "err"; msg.textContent = "Vize ve final ağırlıklarının toplamı %100 olmalı. Şu an: %" + nf.format(vw + fw) + "."; return; }
+    var avg = (v * vw + f * fw) / 100;
+    var passed = avg >= g && (isNaN(fm) || f >= fm);
+    out.textContent = nf.format(Math.round(avg * 100) / 100);
+    msg.className = "";
+    msg.textContent = "Ağırlıklı ortalama: " + nf.format(v) + " × %" + nf.format(vw) + " + " + nf.format(f) + " × %" + nf.format(fw);
+    pill.hidden = false;
+    pill.className = "pill " + (passed ? "good" : "bad");
+    if (passed) pill.textContent = "Geçtin";
+    else if (avg >= g) pill.textContent = "Kaldın: finalden en az " + nf.format(fm) + " gerekli";
+    else pill.textContent = "Kaldın: geçme notu " + nf.format(g);
+  }
+  ["v", "vw", "f", "fw", "g", "fm"].forEach(function (id) { $(id).addEventListener("input", render); });
+  render();
+})();
+</script>
+</body>
+</html>
