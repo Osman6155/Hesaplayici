@@ -370,6 +370,7 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
       <div><label for="gw">Yıl içinin genel ağırlığı (%)</label><input id="gw" type="text" inputmode="decimal" value="40" autocomplete="off"></div>
       <div><label>Final ağırlığı (%)</label><div class="fixed" id="fwv">60</div></div>
     </div>
+    <div class="hint" style="margin:-4px 0 14px">Yıl içi notların (vize, ödev…) birleşip dersin toplam notunun kaçını oluşturduğunu yaz. Kalan kısım finale (veya bütünlemeye) aittir. Ör. %40 yazarsan final %60 olur.</div>
     <div class="row">
       <div><label for="f">Final notu</label><input id="f" type="text" inputmode="decimal" placeholder="0–100" autocomplete="off"></div>
       <div><label for="g">Geçme notu</label><input id="g" type="text" inputmode="decimal" value="50" autocomplete="off"></div>
@@ -427,7 +428,7 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var uid = 0;
-  function addRow(name, grade, weight) {
+  function addRow(name, grade, weight, locked) {
     uid += 1;
     var row = document.createElement("div");
     row.className = "extra";
@@ -435,11 +436,11 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
       '<input class="name" type="text" id="rn' + uid + '" aria-label="Not adı" placeholder="Not adı (ör. Vize)" autocomplete="off">' +
       '<div class="mini"><input type="text" class="g" id="rg' + uid + '" inputmode="decimal" aria-label="Not puanı" placeholder="Not" autocomplete="off"></div>' +
       '<div class="mini"><span class="unit">×</span><input type="text" class="w" id="rw' + uid + '" inputmode="decimal" aria-label="Ağırlık" placeholder="Ağırlık" autocomplete="off"></div>' +
-      '<button type="button" class="btn remove" aria-label="Bu notu sil">Sil</button>';
+      (locked ? '' : '<button type="button" class="btn remove" aria-label="Bu notu sil">Sil</button>');
     row.querySelector(".name").value = name;
     row.querySelector(".g").value = grade;
     row.querySelector(".w").value = weight;
-    row.querySelector(".remove").addEventListener("click", function () { row.remove(); render(); });
+    if (!locked) row.querySelector(".remove").addEventListener("click", function () { row.remove(); render(); });
     row.addEventListener("input", render);
     $("rows").appendChild(row);
   }
@@ -466,7 +467,7 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
     box.hidden = !list.length;
   }
   $("add").addEventListener("click", function () { addRow("", "", ""); var inp = $("rows").lastChild.querySelector(".name"); inp.focus(); });
-  addRow("Vize", "", "30");
+  addRow("Vize", "", "30", true);
   addRow("Ödev", "", "20");
 
   function grpSteps(gr, G) {
