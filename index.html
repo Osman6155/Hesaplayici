@@ -344,6 +344,13 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
   html.js .wrap { animation:none; }
   .fill, .bf { transition:none; }
 }
+
+/* Yıl içi grup */
+.fixed { width:100%; font:700 1.15rem var(--font-body); font-variant-numeric:tabular-nums; color:var(--fg); background:var(--track); border:2px dashed var(--line); border-radius:14px; padding:10px 14px; min-height:3em; display:flex; align-items:center; }
+.check { display:flex; align-items:center; gap:10px; font-weight:800; cursor:pointer; }
+.check input { width:20px; height:20px; accent-color:var(--accent); flex:none; }
+.group-hint { margin:-4px 0 14px; }
+.panel .extras { margin-bottom:10px; }
 </style>
 </head>
 <body>
@@ -377,6 +384,15 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
           <div style="display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap">
             <button type="button" class="btn add" id="add">+ Ek not ekle</button>
             <span class="wsum" id="wsum"></span>
+          </div>
+        </div>
+
+        <div>
+          <label class="check"><input type="checkbox" id="grup"> Yıl içi notlarım önce birleştirilip ortak bir yüzdeyle alınıyor</label>
+          <div class="hint" style="margin:6px 0 0">Ör. vize %30 ve ödev %20 toplanır, çıkan sonucun %40'ı alınır, finalin ağırlığı %60 olur. Böyle bir dersin varsa işaretle; vize ve ek not ağırlıklarını birbirine göre (30, 20 gibi) yaz.</div>
+          <div class="field" id="gwrap" hidden style="margin-top:10px">
+            <label for="gw">Yıl içinin genel ağırlığı</label>
+            <div class="input-row"><span class="unit" style="min-width:0">%</span><input id="gw" type="text" inputmode="decimal" value="40" autocomplete="off"></div>
           </div>
         </div>
 
@@ -438,6 +454,10 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
     <div class="qa">
       <div class="bubble q"><h3>Ek notlar (proje, ödev, quiz) nasıl girilir?</h3></div>
       <div class="bubble a"><p>"Ek not ekle" düğmesine bas, notun adını, puanını ve ağırlığını yaz. Vize ve ek notların toplam ağırlığı %100'ü geçmemeli; kalan kısım finalin ağırlığıdır.</p></div>
+    </div>
+      <div class="qa">
+      <div class="bubble q"><h3>Vize ve ödevin yüzdesi alınıp sonra yıl içi yüzdesi uygulanıyorsa ne yapmalıyım?</h3></div>
+      <div class="bubble a"><p>“Yıl içi notlarım önce birleştirilip ortak bir yüzdeyle alınıyor” kutusunu işaretle. Vize ve ödevin ağırlıklarını birbirine göre yaz (30 ve 20 gibi), yıl içinin genel ağırlığını gir (ör. %40). Örnek: vize 80 (30), ödev 90 (20) → yıl içi 84; yıl içi %40, final %60 ise ve geçme notu 50 ise finalden en az 27,34 almalısın.</p></div>
     </div>
   </section>
 
@@ -536,9 +556,20 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
     if (exBad) bad.push("ek notlarda puan ve ağırlık 0 ile 100 arasında dolu olmalı");
 
     var totalW = (isNaN(wp) ? 0 : wp) + extraW;
-    var fwPct = 100 - totalW;
-    $("wsum").textContent = "Vize + ek notlar: %" + nf.format(totalW) + " · Final: %" + nf.format(Math.max(fwPct, 0));
-    if (!exBad && !isNaN(wp) && totalW > 100 + 1e-9) bad.push("vize ve ek notların ağırlıkları toplamı %100'ü geçiyor");
+    var grp = $("grup").checked, G = parse("gw"), grpInfo = null;
+    if (grp) {
+      if (isNaN(G) || G < 0 || G > 100) bad.push("yıl içi genel ağırlığı 0 ile 100 arasında olmalı");
+      else if (!exBad && !isNaN(wp) && totalW <= 0) bad.push("vize ve ek not ağırlıkları 0'dan büyük olmalı");
+      else if (!exBad && !isNaN(wp) && !bad.length) {
+        var sumW = totalW, sc = G / sumW, yicNot = (vize * wp + extraPts * 100) / sumW;
+        grpInfo = { sumW: sumW, sc: sc, score: yicNot };
+        wp = wp * sc; extraPts = extraPts * sc; extraW = extraW * sc; totalW = G;
+      }
+      $("wsum").textContent = "Yıl içi: %" + nf.format(isNaN(G) ? 0 : G) + " · Final: %" + nf.format(Math.max(100 - (isNaN(G) ? 0 : G), 0));
+    } else {
+      $("wsum").textContent = "Vize + ek notlar: %" + nf.format(totalW) + " · Final: %" + nf.format(Math.max(100 - totalW, 0));
+      if (!exBad && !isNaN(wp) && totalW > 100 + 1e-9) bad.push("vize ve ek notların ağırlıkları toplamı %100'ü geçiyor");
+    }
 
     if (bad.length) {
       big.textContent = "—"; pill.hidden = true; gauge.hidden = true; steps.innerHTML = "";
@@ -576,9 +607,10 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
     }
 
     var rows = [];
+    if (grpInfo) rows.push(["Yıl içi notu (ağırlıklı ortalama)", nf2.format(grpInfo.score)], ["Yıl içi genel ağırlığı", "%" + nf.format(G)]);
     rows.push(["Vize: " + nf.format(vize) + " × %" + nf.format(wp), nf2.format(vp)]);
     ex.forEach(function (e) {
-      rows.push([esc(e.name) + ": " + nf.format(e.g) + " × %" + nf.format(e.w), nf2.format(e.g * e.w / 100)]);
+      var k = grpInfo ? grpInfo.sc : 1; rows.push([esc(e.name) + ": " + nf.format(e.g) + " × %" + nf.format(Math.round(e.w * k * 100) / 100), nf2.format(e.g * e.w * k / 100)]);
     });
     if (ex.length) rows.push(["Şimdiye kadar gelen puan", nf2.format(r.base)]);
     rows.push(["Geçmek için kalan puan", nf.format(pass) + " − " + nf2.format(r.base) + " = " + nf2.format(pass - r.base)]);
@@ -637,6 +669,9 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
     $(id).addEventListener("input", render);
     $(id).addEventListener("focus", function (e) { e.target.select(); });
   });
+  $("gw").addEventListener("input", render);
+  $("gw").addEventListener("focus", function (e) { e.target.select(); });
+  $("grup").addEventListener("change", function () { $("gwrap").hidden = !$("grup").checked; render(); });
   $("extras").addEventListener("input", render);
   $("extras").addEventListener("focusin", function (e) { if (e.target.tagName === "INPUT") e.target.select(); });
   $("add").addEventListener("click", function () {
