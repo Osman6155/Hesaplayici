@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://osman6155.github.io/Hesaplayici/sitemap.xml
