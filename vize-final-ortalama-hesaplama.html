@@ -30,18 +30,25 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showBubbles);
   else showBubbles();
 
-  // Karta tıklanarak gelindiyse sayfa dönerek açılır
-  function playFlipIn() {
-    try {
-      if (sessionStorage.getItem("flipin") === "1") {
-        sessionStorage.removeItem("flipin");
-        var w = document.querySelector(".wrap");
-        if (w && !reduce) w.classList.add("flip-in");
-      }
-    } catch (e) {}
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", playFlipIn);
-  else playFlipIn();
+  // Sayfa açılırken toz bulutu (hareketi azalt açıksa yok)
+  var makeDust = function () {
+    if (reduce || !document.body) return;
+    var r = Math.random, h = "", i;
+    for (i = 0; i < 16; i++) {
+      var size = 240 + r() * 360;
+      h += '<i class="t' + (i % 3) + '" style="width:' + size.toFixed(0) + 'px;height:' + size.toFixed(0) + 'px;left:' + (r() * 110 - 15).toFixed(1) + '%;top:' + (r() * 110 - 15).toFixed(1) + '%;--dx:' + ((r() - 0.5) * 300).toFixed(0) + 'px;--dy:' + ((r() - 0.5) * 220 - 70).toFixed(0) + 'px;animation-delay:' + (r() * 0.25).toFixed(2) + 's;animation-duration:' + (1.1 + r() * 0.7).toFixed(2) + 's"></i>';
+    }
+    for (i = 0; i < 34; i++) {
+      var s = 2 + r() * 5;
+      h += '<b style="width:' + s.toFixed(1) + 'px;height:' + s.toFixed(1) + 'px;left:' + (r() * 100).toFixed(1) + '%;top:' + (r() * 100).toFixed(1) + '%;--sx:' + ((r() - 0.5) * 160).toFixed(0) + 'px;--sy:' + (-30 - r() * 150).toFixed(0) + 'px;animation-delay:' + (r() * 0.5).toFixed(2) + 's"></b>';
+    }
+    var d = document.createElement("div");
+    d.className = "dust"; d.setAttribute("aria-hidden", "true"); d.innerHTML = h;
+    document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2600);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", makeDust);
+  else makeDust();
 
   // Kart tıklanınca önce kart döner, sonra yeni sayfaya geçilir
   document.addEventListener("click", function (e) {
@@ -49,7 +56,6 @@
     if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || reduce) return;
     e.preventDefault();
     a.classList.add("flipping");
-    try { sessionStorage.setItem("flipin", "1"); } catch (x) {}
     setTimeout(function () { window.location.href = a.href; }, 540);
   });
 
@@ -284,6 +290,35 @@ a.tool-card:hover .front { border-color:var(--accent); }
 
 footer { color:var(--muted); font-size:0.82rem; text-align:center; }
 
+/* Sayfa açılırken toz bulutu */
+:root { --dust1:226 200 160; --dust2:240 205 175; --dust3:205 190 170; }
+@media (prefers-color-scheme: dark) { :root { --dust1:120 100 160; --dust2:150 110 150; --dust3:100 95 140; } }
+html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; }
+@keyframes dustin {
+  0% { opacity:0; filter:blur(20px); transform:scale(1.05); }
+  40% { opacity:.55; filter:blur(12px); }
+  100% { opacity:1; filter:blur(0); transform:none; }
+}
+.dust { position:fixed; inset:0; z-index:100; pointer-events:none; overflow:hidden; }
+.dust::before { content:""; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 50% 38%, rgb(var(--dust1) / .92), rgb(var(--dust2) / .78) 70%);
+  animation:haze 1.25s ease-out both; }
+@keyframes haze { 0% { opacity:1; } 30% { opacity:.95; } 100% { opacity:0; } }
+.dust i { position:absolute; border-radius:50%; filter:blur(26px); opacity:0; animation:puff 1.4s ease-out both; }
+.dust i.t0 { background:radial-gradient(circle, rgb(var(--dust1) / .95) 0%, rgb(var(--dust1) / .55) 45%, rgb(var(--dust1) / 0) 72%); }
+.dust i.t1 { background:radial-gradient(circle, rgb(var(--dust2) / .95) 0%, rgb(var(--dust2) / .55) 45%, rgb(var(--dust2) / 0) 72%); }
+.dust i.t2 { background:radial-gradient(circle, rgb(var(--dust3) / .95) 0%, rgb(var(--dust3) / .55) 45%, rgb(var(--dust3) / 0) 72%); }
+@keyframes puff {
+  0% { opacity:.9; transform:translate(0,0) scale(.8); }
+  35% { opacity:.85; }
+  100% { opacity:0; transform:translate(var(--dx), var(--dy)) scale(2.3); }
+}
+.dust b { position:absolute; border-radius:50%; background:rgb(var(--dust3) / .9); opacity:0; animation:speck 1.6s ease-out both; }
+@keyframes speck {
+  0% { opacity:.9; transform:translate(0,0); }
+  100% { opacity:0; transform:translate(var(--sx), var(--sy)); }
+}
+
 /* Fare ışığı */
 .cursor-glow { position:fixed; left:0; top:0; width:520px; height:520px; margin:-260px 0 0 -260px; border-radius:50%; pointer-events:none; z-index:50;
   background:radial-gradient(circle, rgba(255,214,90,0.17) 0%, rgba(255,214,90,0.08) 38%, rgba(255,214,90,0) 70%);
@@ -293,12 +328,10 @@ footer { color:var(--muted); font-size:0.82rem; text-align:center; }
   .cursor-glow { background:radial-gradient(circle, rgba(255,184,77,0.12) 0%, rgba(255,184,77,0.05) 38%, rgba(255,184,77,0) 70%); }
 }
 
-/* Sayfa dönerek açılır */
-.flip-in { animation:flipin .5s cubic-bezier(.3,.2,.2,1) both; transform-origin:50% 0; }
-@keyframes flipin { from { opacity:0; transform:perspective(1100px) rotateY(-75deg); } to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce) {
-  .tool-card { transition:none; } .flip-in { animation:none; } .emo { animation:none; }
+  .tool-card { transition:none; } .emo { animation:none; }
   .js .qa .bubble, .js .qa .bubble.q::before, .js .qa .bubble.q::after { opacity:1 !important; animation:none !important; }
+  html.js .wrap { animation:none; }
   .fill, .bf { transition:none; }
 }
 </style>
