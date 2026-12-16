@@ -367,13 +367,13 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
     <div style="margin:10px 0 6px"><button type="button" class="btn add" id="add">+ Not ekle</button></div>
     <div class="hint group-hint">Ağırlıklar birbirine göre hesaplanır: vize 30, ödev 20 yazman yeterli, toplamın 100 olması gerekmez. Notu boş bıraktığın satır sayılmaz.</div>
     <div class="row">
-      <div><label for="gw">Yıl içinin genel ağırlığı (%)</label><input id="gw" type="text" inputmode="decimal" value="40" autocomplete="off"></div>
-      <div><label>Final ağırlığı (%)</label><div class="fixed" id="fwv">60</div></div>
+      <div><label for="gw">Yıl içinin genel ağırlığı (%)</label><input id="gw" type="text" inputmode="decimal" placeholder="Ör. 40" autocomplete="off"></div>
+      <div><label>Final ağırlığı (%)</label><div class="fixed" id="fwv">—</div></div>
     </div>
     <div class="hint" style="margin:-4px 0 14px">Yıl içi notların (vize, ödev…) birleşip dersin toplam notunun kaçını oluşturduğunu yaz. Kalan kısım finale (veya bütünlemeye) aittir. Ör. %40 yazarsan final %60 olur.</div>
     <div class="row">
       <div><label for="f">Final notu</label><input id="f" type="text" inputmode="decimal" placeholder="0–100" autocomplete="off"></div>
-      <div><label for="g">Geçme notu</label><input id="g" type="text" inputmode="decimal" value="50" autocomplete="off"></div>
+      <div><label for="g">Geçme notu</label><input id="g" type="text" inputmode="decimal" placeholder="Ör. 50" autocomplete="off"></div>
     </div>
     <div class="row">
       <div><label for="fm">Finalden en az</label><input id="fm" type="text" inputmode="decimal" placeholder="Yoksa boş bırak" autocomplete="off"></div>
@@ -467,8 +467,8 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
     box.hidden = !list.length;
   }
   $("add").addEventListener("click", function () { addRow("", "", ""); var inp = $("rows").lastChild.querySelector(".name"); inp.focus(); });
-  addRow("Vize", "", "30", true);
-  addRow("Ödev", "", "20");
+  addRow("Vize", "", "", true);
+  addRow("Ödev", "", "");
 
   function grpSteps(gr, G) {
     var l = gr.items.map(function (it) { return esc(it.name) + ": " + nf.format(it.g) + " × " + nf.format(it.w); });
@@ -484,6 +484,7 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
     var gr = group();
     if (gr.err) { out.textContent = "—"; msg.className = "err"; msg.textContent = gr.err; return; }
     if (gr.empty || $("f").value.trim() === "") { out.textContent = "—"; msg.className = ""; msg.textContent = "Notlarını girince ortalaman burada görünür."; return; }
+    if (isNaN(G) || isNaN(g)) { out.textContent = "—"; msg.className = ""; msg.textContent = "Yıl içi ağırlığını ve geçme notunu da gir."; return; }
     if (!ok(G) || !ok(f) || !ok(g) || (!isNaN(fm) && !ok(fm))) { out.textContent = "—"; msg.className = "err"; msg.textContent = "Tüm değerler 0 ile 100 arasında olmalı."; return; }
     var yic = gr.score * G / 100, fin = f * (100 - G) / 100, avg = yic + fin;
     var passed = avg >= g && (isNaN(fm) || f >= fm);
