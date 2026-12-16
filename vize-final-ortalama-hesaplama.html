@@ -96,6 +96,7 @@
   });
 })();
 </script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' role='img' aria-label='nothesapla logosu'%3E%3Cdefs%3E%3ClinearGradient id='lg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFE066'/%3E%3Cstop offset='1' stop-color='%23FFB627'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23lg)'/%3E%3Ccircle cx='32' cy='32' r='29.2' fill='none' stroke='%232B1F3F' stroke-opacity='0.14' stroke-width='1.6'/%3E%3Cpath d='M19.5 45 V19 L41.5 45 V19' stroke='%232B1F3F' stroke-width='7' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M51 10 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z' fill='%23E8470F'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://nothesapla.com/vize-final-ortalama-hesaplama.html">
 <style>
 /* nothesapla.com ortak tema: sıcak, neşeli, yuvarlak */
@@ -121,6 +122,7 @@
   }
 }
 * { box-sizing:border-box; }
+[hidden] { display:none !important; }
 body {
   margin:0; color:var(--fg); font-family:var(--font-body); font-size:16px; line-height:1.55;
   background:
@@ -319,6 +321,14 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
   100% { opacity:0; transform:translate(var(--sx), var(--sy)); }
 }
 
+/* Logo + site adı */
+.brand { display:inline-flex; align-items:center; gap:10px; margin:0 0 16px; text-decoration:none; color:var(--fg); font-family:var(--font-display); font-weight:600; font-size:1.3rem; letter-spacing:-0.01em; line-height:1; }
+.brand svg { width:42px; height:42px; flex:none; display:block; filter:drop-shadow(0 4px 8px rgba(204,61,10,0.22)); transition:transform .35s cubic-bezier(.34,1.56,.64,1); }
+.brand:hover svg { transform:rotate(-10deg) scale(1.08); }
+.brand .w2 { color:var(--accent); }
+.brand:focus-visible { outline:3px solid var(--accent); outline-offset:4px; border-radius:12px; }
+@media (prefers-reduced-motion: reduce) { .brand svg { transition:none; } .brand:hover svg { transform:none; } }
+
 /* Fare ışığı */
 .cursor-glow { position:fixed; left:0; top:0; width:520px; height:520px; margin:-260px 0 0 -260px; border-radius:50%; pointer-events:none; z-index:50;
   background:radial-gradient(circle, rgba(255,214,90,0.17) 0%, rgba(255,214,90,0.08) 38%, rgba(255,214,90,0) 70%);
@@ -339,6 +349,7 @@ html.js .wrap { animation:dustin 1.5s cubic-bezier(.25,.6,.3,1) .05s backwards; 
 <body class="tool">
 <div class="wrap">
   <header>
+    <a class="brand" href="index.html" aria-label="nothesapla ana sayfa"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="nothesapla logosu"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE066"/><stop offset="1" stop-color="#FFB627"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#lg)"/><circle cx="32" cy="32" r="29.2" fill="none" stroke="#2B1F3F" stroke-opacity="0.14" stroke-width="1.6"/><path d="M19.5 45 V19 L41.5 45 V19" stroke="#2B1F3F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M51 10 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z" fill="#E8470F"/></svg><span><span class="w1">not</span><span class="w2">hesapla</span></span></a>
     <h1><span class="hl">Ortalamam kaç?</span> <span class="emo" aria-hidden="true">📊</span></h1>
     <p>Vize ve final notunu gir, ders ortalamanı (başarı notunu) hesapla.</p>
   </header>
